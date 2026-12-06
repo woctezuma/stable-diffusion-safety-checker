@@ -4,19 +4,29 @@ from torch import nn
 # Reference:
 # https://github.com/huggingface/diffusers/blob/main/src/diffusers/pipelines/stable_diffusion/safety_checker.py
 
+BASE_ADJUSTMENT = 0.0
+SPECIAL_CARE_ADJUSTMENT = 0.01
 
-def cosine_distance(image_embeds, text_embeds):
+
+def cosine_distance(
+    image_embeds: torch.Tensor,
+    text_embeds: torch.Tensor,
+) -> torch.Tensor:
+    """Compute cosine distance between image and text embeddings."""
     normalized_image_embeds = nn.functional.normalize(image_embeds)
     normalized_text_embeds = nn.functional.normalize(text_embeds)
     return torch.mm(normalized_image_embeds, normalized_text_embeds.t())
 
 
 @torch.no_grad()
-def detect_bad_concepts(model, clip_input):
+def detect_bad_concepts(
+    model,
+    clip_input: torch.Tensor,
+) -> tuple[list[list[int]], torch.Tensor]:
+    """Detect bad concepts in a batch of images using the safety checker model."""
     pooled_output = model.vision_model(clip_input)[1]  # pooled_output
     image_embeds = model.visual_projection(pooled_output)
 
-    # we always cast to float32 as this does not cause significant overhead and is compatible with bfloat16
     special_cos_dist = (
         cosine_distance(image_embeds, model.special_care_embeds).cpu().float().numpy()
     )
@@ -25,16 +35,14 @@ def detect_bad_concepts(model, clip_input):
     result = []
     batch_size = image_embeds.shape[0]
     for i in range(batch_size):
-        result_img = {
+        result_img: dict = {
             "special_scores": {},
             "special_care": [],
             "concept_scores": {},
             "bad_concepts": [],
         }
 
-        # increase this value to create a stronger `nfsw` filter
-        # at the cost of increasing the possibility of filtering benign images
-        adjustment = 0.0
+        adjustment = BASE_ADJUSTMENT
 
         for concept_idx in range(len(special_cos_dist[0])):
             concept_cos = special_cos_dist[i][concept_idx]
@@ -45,9 +53,9 @@ def detect_bad_concepts(model, clip_input):
             )
             if result_img["special_scores"][concept_idx] > 0:
                 result_img["special_care"].append(
-                    {concept_idx, result_img["special_scores"][concept_idx]},
+                    (concept_idx, result_img["special_scores"][concept_idx]),
                 )
-                adjustment = 0.01
+                adjustment = SPECIAL_CARE_ADJUSTMENT
 
         for concept_idx in range(len(cos_dist[0])):
             concept_cos = cos_dist[i][concept_idx]
