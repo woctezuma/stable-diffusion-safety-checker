@@ -57,6 +57,20 @@ with Path("bad_concepts.json").open(encoding='utf8') as f:
 
 The IDs of the "bad concepts" are clarified on [this page][bad-concepts] hosted by LAION-AI.
 
+## Output formats
+
+- **`bad_concepts.json`**: a JSON object mapping each image path to a list of detected bad concept IDs.
+  ```json
+  {
+    "balloon/0001.jpg": [17],
+    "balloon/0002.jpg": []
+  }
+  ```
+- **`bad_concepts_scores.pth`**: a PyTorch tensor (float16) of shape `(N, num_concepts)` containing the score for each concept per image.
+- **`img_list.json`**: a JSON array of image paths in the order they were processed.
+
+Use `--summary` to print a summary of flagged images after processing.
+
 ## References
 
 - [`feature-extractor`][feature-extractor]: similar code to extract image features,

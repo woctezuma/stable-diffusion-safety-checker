@@ -12,7 +12,19 @@ from safety_checker.src.workflow_utils import apply_workflow
 # https://github.com/woctezuma/feature-extractor/blob/minimal/extract_fts.py
 
 
+def print_summary(aggregate: list[list[int]], sample_fnames: list[str]) -> None:
+    """Print a summary of how many images were flagged with bad concepts."""
+    total = len(sample_fnames)
+    flagged = sum(1 for concepts in aggregate if concepts)
+    print(f"\n>>> Summary: {flagged}/{total} images flagged with bad concepts.")
+    if flagged:
+        for fname, concepts in zip(sample_fnames, aggregate, strict=True):
+            if concepts:
+                print(f"  {fname}: {concepts}")
+
+
 def main() -> None:
+    """Entry point: run safety checker on a folder of images and save results."""
     params = get_parser().parse_args()
     print(f"__log__:{json.dumps(vars(params))}")
 
@@ -43,6 +55,9 @@ def main() -> None:
     print(">>> Saving image paths...")
     with Path(params.img_list).open("w", encoding="utf-8") as f:
         json.dump(sample_fnames, f, indent=True)
+
+    if params.summary:
+        print_summary(aggregate, sample_fnames)
 
 
 if __name__ == "__main__":

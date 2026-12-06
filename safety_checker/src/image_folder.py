@@ -1,10 +1,16 @@
+from __future__ import annotations
+
 import functools
 import logging
 import os
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from PIL import ImageFile
+from PIL import Image, ImageFile
 from torchvision.datasets.folder import default_loader, is_image_file
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
@@ -13,7 +19,8 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 
 @functools.lru_cache
-def get_image_paths(path):
+def get_image_paths(path: str | Path) -> list[str]:
+    """Recursively collect all image file paths under the given directory."""
     message = f"Resolving files in: {path}"
     logger = logging.getLogger(__name__)
     logger.info(message)
@@ -24,14 +31,22 @@ def get_image_paths(path):
 
 
 class ImageFolder:
-    """An image folder dataset without classes"""
+    """An image folder dataset without classes."""
 
-    def __init__(self, path, transform=None, loader=default_loader) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        transform: Callable | None = None,
+        loader: Callable = default_loader,
+    ) -> None:
         self.samples = get_image_paths(path)
+        if not self.samples:
+            msg = f"No images found in: {path}"
+            raise ValueError(msg)
         self.loader = loader
         self.transform = transform
 
-    def __getitem__(self, idx: int):
+    def __getitem__(self, idx: int) -> Image.Image:
         assert 0 <= idx < len(self)
         img = self.loader(self.samples[idx])
         if self.transform:
