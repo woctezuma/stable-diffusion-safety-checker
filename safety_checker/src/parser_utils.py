@@ -4,7 +4,8 @@ import argparse
 # https://github.com/woctezuma/feature-extractor/blob/minimal/src/parser_utils.py
 
 
-def get_parser():
+def get_parser() -> argparse.ArgumentParser:
+    """Build and return the argument parser for the safety checker CLI."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "-i",
@@ -68,6 +69,17 @@ def get_parser():
         "--verbose",
         action="store_true",
         help="Whether to increase output verbosity.",
+    )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Whether to print a summary of detected bad concepts after processing.",
+    )
+    parser.add_argument(
+        "--checkpoint",
+        type=str,
+        default=None,
+        help="Path to a checkpoint file to resume from a previous run.",
     )
 
     return parser

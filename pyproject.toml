@@ -6,8 +6,13 @@ build-backend = "pdm.backend"
 name = "safety_checker"
 version = "0.1"
 dependencies = [
-    "Pillow",
-    "diffusers",
-    "tqdm",
-    "transformers",
+    "Pillow>=10.0",
+    "diffusers>=0.21",
+    "torch>=2.0",
+    "torchvision>=0.15",
+    "tqdm>=4.65",
+    "transformers>=4.35",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "PLC0415", "S101"]
