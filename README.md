@@ -8,7 +8,7 @@ The goal of this repository is to run the [safety checker][huggingface-safety-ch
 - Install the required packages:
 
 ```bash
-!pip install git+https://github.com/woctezuma/stable-diffusion-safety-checker.git
+pip install git+https://github.com/woctezuma/stable-diffusion-safety-checker.git
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ The goal of this repository is to run the [safety checker][huggingface-safety-ch
 - Run the main script with:
 
 ```bash
-!python -m safety_checker.check_safety -h
+python -m safety_checker.check_safety -h
 ```
 
 - Alternatively, run [`safety_checker.ipynb`][colab-notebook-safety-checker].
@@ -26,14 +26,13 @@ The goal of this repository is to run the [safety checker][huggingface-safety-ch
 
 Download the `balloon` image dataset.
 ```bash
-fname = "balloon_dataset.zip"
-!curl -OL https://github.com/matterport/Mask_RCNN/releases/download/v2.1/{fname}
-!unzip -q {fname}
+curl -OL https://github.com/matterport/Mask_RCNN/releases/download/v2.1/balloon_dataset.zip
+unzip -q balloon_dataset.zip
 ```
 
 Run the script:
 ```bash
-!python -m safety_checker.check_safety \
+python -m safety_checker.check_safety \
  --input balloon \
  --batch 8 \
  --resize 256 \
@@ -70,6 +69,27 @@ The IDs of the "bad concepts" are clarified on [this page][bad-concepts] hosted 
 - **`img_list.json`**: a JSON array of image paths in the order they were processed.
 
 Use `--summary` to print a summary of flagged images after processing.
+
+## Development
+
+- Install the package with the development dependencies:
+
+```bash
+pip install -e ".[dev]"
+```
+
+- Run the tests:
+
+```bash
+pytest
+```
+
+- Run the linter and formatter checks:
+
+```bash
+ruff check safety_checker/ tests/
+ruff format --check safety_checker/ tests/
+```
 
 ## References
 
