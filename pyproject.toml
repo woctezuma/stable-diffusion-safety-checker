@@ -4,7 +4,7 @@ build-backend = "pdm.backend"
 
 [project]
 name = "safety_checker"
-version = "0.1"
+version = "0.2"
 dependencies = [
     "Pillow>=10.0",
     "diffusers>=0.21",
@@ -13,6 +13,16 @@ dependencies = [
     "tqdm>=4.65",
     "transformers>=4.35",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pre-commit>=4.0",
+    "pytest>=8.0",
+    "ruff>=0.12",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004", "PLC0415", "S101"]
